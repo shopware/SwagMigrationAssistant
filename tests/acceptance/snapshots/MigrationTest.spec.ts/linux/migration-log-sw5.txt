@@ -602,6 +602,8 @@ Pre-mapping (JSON):
 ]
 
 ########## LOG ENTRIES ##########
+Note: Errors you can fix in the error resolution are not included in this file.
+
 ----- Log Entry [count] -----
 ID: [uuid]
 Level: info
