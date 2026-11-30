@@ -23,12 +23,17 @@ class Migration1796020980AddRunIdUserFixableIndexToLoggingTest extends TestCase
 {
     use TableHelperTrait;
 
-    public function testShouldAddIndexToLoggingTable(): void
+    public function testShouldReplaceRunIdIndexOfLoggingTable(): void
     {
         $connection = KernelLifecycleManager::getConnection();
 
         $table = Migration1796020980AddRunIdUserFixableIndexToLogging::TABLE;
         $index = Migration1796020980AddRunIdUserFixableIndexToLogging::INDEX;
+        $obsoleteIndex = Migration1796020980AddRunIdUserFixableIndexToLogging::OBSOLETE_INDEX;
+
+        if (!$this->indexExists($connection, $table, $obsoleteIndex)) {
+            $connection->executeStatement(\sprintf('ALTER TABLE `%s` ADD INDEX `%s` (`run_id`)', $table, $obsoleteIndex));
+        }
 
         $this->dropIndexIfExists($connection, $table, $index);
 
@@ -49,5 +54,7 @@ class Migration1796020980AddRunIdUserFixableIndexToLoggingTest extends TestCase
             ],
             \array_column($indexRows, 'Column_name'),
         );
+
+        static::assertFalse($this->indexExists($connection, $table, $obsoleteIndex));
     }
 }

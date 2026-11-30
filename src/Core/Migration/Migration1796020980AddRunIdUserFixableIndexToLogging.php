@@ -21,6 +21,8 @@ class Migration1796020980AddRunIdUserFixableIndexToLogging extends MigrationStep
 
     public const INDEX = 'idx.run_id_user_fixable_auto_increment';
 
+    public const OBSOLETE_INDEX = 'idx.run_id';
+
     public function getCreationTimestamp(): int
     {
         return 1796020980;
@@ -28,14 +30,15 @@ class Migration1796020980AddRunIdUserFixableIndexToLogging extends MigrationStep
 
     public function update(Connection $connection): void
     {
-        if ($this->indexExists($connection, self::TABLE, self::INDEX)) {
-            return;
+        if (!$this->indexExists($connection, self::TABLE, self::INDEX)) {
+            $connection->executeStatement(\sprintf(
+                'ALTER TABLE `%s` ADD INDEX `%s` (`run_id`, `user_fixable`, `auto_increment`)',
+                self::TABLE,
+                self::INDEX,
+            ));
         }
 
-        $connection->executeStatement(\sprintf(
-            'ALTER TABLE `%s` ADD INDEX `%s` (`run_id`, `user_fixable`, `auto_increment`)',
-            self::TABLE,
-            self::INDEX,
-        ));
+        // the run_id foreign key can only lose this index once the new one, which starts with run_id, exists
+        $this->dropIndexIfExists($connection, self::TABLE, self::OBSOLETE_INDEX);
     }
 }

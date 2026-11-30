@@ -87,7 +87,7 @@ class HistoryServiceTest extends TestCase
             'exception_trace' => '[{"exception": "trace"}]',
         ];
 
-        $output = $this->download($run, [[$logRow], []]);
+        $output = $this->download($run, [[$logRow]]);
 
         static::assertStringContainsString('Run ID: ' . $run->getId(), $output);
         static::assertStringContainsString('Status: ' . MigrationStep::FINISHED->value, $output);
@@ -120,7 +120,7 @@ class HistoryServiceTest extends TestCase
     {
         $output = $this->download(
             $this->createRun(withConnection: true),
-            [[self::MINIMAL_LOG_ROW], []],
+            [[self::MINIMAL_LOG_ROW]],
         );
 
         static::assertStringContainsString('Code: TEST_CODE', $output);
@@ -159,17 +159,37 @@ class HistoryServiceTest extends TestCase
         static::assertStringContainsString('Associated connection not found', $output);
     }
 
+    public function testFetchesTheNextChunkOnlyAfterAFullChunk(): void
+    {
+        $output = $this->download(
+            $this->createRun(withConnection: true),
+            [
+                [
+                    [...self::MINIMAL_LOG_ROW, 'auto_increment' => '1'],
+                    [...self::MINIMAL_LOG_ROW, 'auto_increment' => '2'],
+                ],
+                [
+                    [...self::MINIMAL_LOG_ROW, 'auto_increment' => '3'],
+                ],
+            ],
+            chunkSize: 2,
+        );
+
+        static::assertSame(3, \substr_count($output, '----- Log Entry #'));
+        static::assertStringContainsString('----- Log Entry #3 -----', $output);
+    }
+
     /**
      * @param list<list<array<string, string|null>>> $logChunks
      */
-    private function download(SwagMigrationRunEntity $run, array $logChunks): string
+    private function download(SwagMigrationRunEntity $run, array $logChunks, int $chunkSize = 500): string
     {
         $connection = $this->createMock(Connection::class);
         $connection->expects($this->exactly(\count($logChunks)))
             ->method('fetchAllAssociative')
             ->willReturnOnConsecutiveCalls(...$logChunks);
 
-        $callback = $this->createHistoryService($run, $connection)->downloadLogsOfRun(
+        $callback = $this->createHistoryService($run, $connection, $chunkSize)->downloadLogsOfRun(
             $run->getId(),
             Context::createDefaultContext()
         );
@@ -183,7 +203,7 @@ class HistoryServiceTest extends TestCase
         return $output;
     }
 
-    private function createHistoryService(?SwagMigrationRunEntity $run, Connection&MockObject $connection): HistoryService
+    private function createHistoryService(?SwagMigrationRunEntity $run, Connection&MockObject $connection, int $chunkSize = 500): HistoryService
     {
         $runs = $run === null ? [] : [$run];
 
@@ -197,7 +217,7 @@ class HistoryServiceTest extends TestCase
                 [new SwagMigrationRunCollection($runs)],
                 new SwagMigrationRunDefinition(),
             ),
-            new MigrationConfiguration(),
+            new MigrationConfiguration(migrationLogDownloadChunkSize: $chunkSize),
             $connection,
         );
     }

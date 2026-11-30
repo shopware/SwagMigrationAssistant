@@ -113,6 +113,10 @@ class HistoryService implements HistoryServiceInterface
                     $this->printLogEntry($logRow);
                 }
 
+                if (\count($logRows) < $this->migrationConfig->migrationLogDownloadChunkSize) {
+                    return;
+                }
+
                 $lastLogRow = $logRows[\array_key_last($logRows)];
                 $logRows = $this->fetchLogChunk($run->getId(), (int) $lastLogRow['auto_increment']);
             }
