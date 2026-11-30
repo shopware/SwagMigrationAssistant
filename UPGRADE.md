@@ -1,3 +1,9 @@
+# NEXT
+
+- [BREAKING] [#23342](https://github.com/shopware/shopware/issues/23342) - fix!: log download times out for runs with many log entries
+    - [BREAKING] Added required constructor parameter `Doctrine\DBAL\Connection $connection` to `SwagMigrationAssistant\Migration\History\HistoryService`
+    - [BREAKING] Marked the constructor of `SwagMigrationAssistant\Migration\History\HistoryService` as `@internal`
+
 # 19.0.0
 
 - The Admin API no longer exposes `swag_migration_connection.credentialFields`. Use `GET /api/_action/migration/get-connection-credentials?connectionId=<id>` with `swag_migration.editor` permission to retrieve credentials.
