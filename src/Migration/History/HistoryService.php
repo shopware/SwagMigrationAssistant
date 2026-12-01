@@ -7,22 +7,20 @@
 
 namespace SwagMigrationAssistant\Migration\History;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
-use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Aggregation\Bucket\TermsAggregation;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\Aggregation\Metric\CountAggregation;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\Bucket\Bucket;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\Bucket\TermsResult;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\AggregationResult\Metric\CountResult;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
 use Shopware\Core\Framework\Log\Package;
+use Shopware\Core\Framework\Uuid\Uuid;
 use SwagMigrationAssistant\Exception\MigrationException;
 use SwagMigrationAssistant\Migration\Logging\SwagMigrationLoggingCollection;
-use SwagMigrationAssistant\Migration\Logging\SwagMigrationLoggingEntity;
 use SwagMigrationAssistant\Migration\MigrationConfiguration;
 use SwagMigrationAssistant\Migration\Run\MigrationProgress;
 use SwagMigrationAssistant\Migration\Run\SwagMigrationRunCollection;
@@ -32,6 +30,8 @@ use SwagMigrationAssistant\Migration\Run\SwagMigrationRunEntity;
 class HistoryService implements HistoryServiceInterface
 {
     /**
+     * @internal
+     *
      * @param EntityRepository<SwagMigrationRunCollection> $runRepo
      * @param EntityRepository<SwagMigrationLoggingCollection> $loggingRepo
      */
@@ -39,6 +39,7 @@ class HistoryService implements HistoryServiceInterface
         private readonly EntityRepository $loggingRepo,
         private readonly EntityRepository $runRepo,
         private readonly MigrationConfiguration $migrationConfig,
+        private readonly Connection $connection,
     ) {
     }
 
@@ -96,72 +97,81 @@ class HistoryService implements HistoryServiceInterface
             );
         }
 
-        $total = $this->getTotalLogCount($runUuid, $context);
-
-        return function () use ($run, $runUuid, $total, $context): void {
-            $offset = 0;
-
+        return function () use ($run): void {
             \printf('%s', $this->getPrefixLogInformation($run));
 
-            if ($total === 0) {
-                \printf('%sNo log entries found for this migration run.%s', \PHP_EOL, \PHP_EOL);
+            $logRows = $this->fetchLogChunk($run->getId(), lastAutoIncrement: 0);
+
+            if ($logRows === []) {
+                \printf('No log entries found for this migration run.%s', \PHP_EOL);
+
+                return;
             }
 
-            while ($offset < $total) {
-                $logChunk = $this->getLogChunk($runUuid, $offset, $context);
-
-                foreach ($logChunk->getElements() as $logEntry) {
-                    if (!$logEntry instanceof SwagMigrationLoggingEntity) {
-                        continue;
-                    }
-
-                    $this->printLogEntry($logEntry);
+            while ($logRows !== []) {
+                foreach ($logRows as $logRow) {
+                    $this->printLogEntry($logRow);
                 }
 
-                $offset += $this->migrationConfig->migrationDefaultFetchSize;
+                if (\count($logRows) < $this->migrationConfig->migrationLogDownloadChunkSize) {
+                    return;
+                }
+
+                $lastLogRow = $logRows[\array_key_last($logRows)];
+                $logRows = $this->fetchLogChunk($run->getId(), (int) $lastLogRow['auto_increment']);
             }
         };
     }
 
-    private function printLogEntry(SwagMigrationLoggingEntity $logEntry): void
+    /**
+     * @param array<string, string|null> $logRow
+     */
+    private function printLogEntry(array $logRow): void
     {
-        \printf('----- Log Entry #%d -----%s', $logEntry->getAutoIncrement(), \PHP_EOL);
-        \printf('ID: %s%s', $logEntry->getId(), \PHP_EOL);
-        \printf('Level: %s%s', $logEntry->getLevel(), \PHP_EOL);
-        \printf('Code: %s%s', $logEntry->getCode(), \PHP_EOL);
-        \printf('Profile name: %s%s', $logEntry->getProfileName(), \PHP_EOL);
-        \printf('Gateway name: %s%s', $logEntry->getGatewayName(), \PHP_EOL);
-        \printf('Created at: %s%s', $logEntry->getCreatedAt()?->format(Defaults::STORAGE_DATE_TIME_FORMAT) ?? '-', \PHP_EOL);
+        \printf('----- Log Entry #%s -----%s', $logRow['auto_increment'], \PHP_EOL);
+        \printf('ID: %s%s', $logRow['id'], \PHP_EOL);
+        \printf('Level: %s%s', $logRow['level'], \PHP_EOL);
+        \printf('Code: %s%s', $logRow['code'], \PHP_EOL);
+        \printf('Profile name: %s%s', $logRow['profile_name'], \PHP_EOL);
+        \printf('Gateway name: %s%s', $logRow['gateway_name'], \PHP_EOL);
+        \printf('Created at: %s%s', $logRow['created_at'], \PHP_EOL);
 
-        if ($logEntry->getEntityName()) {
-            \printf('Entity: %s%s', $logEntry->getEntityName(), \PHP_EOL);
+        if ($logRow['entity_name']) {
+            \printf('Entity: %s%s', $logRow['entity_name'], \PHP_EOL);
         }
 
-        if ($logEntry->getFieldName()) {
-            \printf('Field: %s%s', $logEntry->getFieldName(), \PHP_EOL);
+        if ($logRow['field_name']) {
+            \printf('Field: %s%s', $logRow['field_name'], \PHP_EOL);
         }
 
-        if ($logEntry->getFieldSourcePath()) {
-            \printf('Source path: %s%s', $logEntry->getFieldSourcePath(), \PHP_EOL);
+        if ($logRow['field_source_path']) {
+            \printf('Source path: %s%s', $logRow['field_source_path'], \PHP_EOL);
         }
 
-        if ($logEntry->getExceptionMessage()) {
-            \printf('Exception message: %s%s', $logEntry->getExceptionMessage(), \PHP_EOL);
+        if ($logRow['exception_message']) {
+            \printf('Exception message: %s%s', $logRow['exception_message'], \PHP_EOL);
         }
 
-        if ($logEntry->getSourceData()) {
-            \printf('Source data (JSON):%s%s%s', \PHP_EOL, \json_encode($logEntry->getSourceData(), \JSON_PRETTY_PRINT) ?: '{}', \PHP_EOL);
-        }
-
-        if ($logEntry->getConvertedData()) {
-            \printf('Converted data (JSON):%s%s%s', \PHP_EOL, \json_encode($logEntry->getConvertedData(), \JSON_PRETTY_PRINT) ?: '{}', \PHP_EOL);
-        }
-
-        if ($logEntry->getExceptionTrace()) {
-            \printf('Exception trace (JSON):%s%s%s', \PHP_EOL, \json_encode($logEntry->getExceptionTrace(), \JSON_PRETTY_PRINT) ?: '{}', \PHP_EOL);
-        }
+        $this->printJsonBlock('Source data (JSON):', $logRow['source_data']);
+        $this->printJsonBlock('Converted data (JSON):', $logRow['converted_data']);
+        $this->printJsonBlock('Exception trace (JSON):', $logRow['exception_trace']);
 
         \printf(\PHP_EOL);
+    }
+
+    private function printJsonBlock(string $label, ?string $json): void
+    {
+        if ($json === null) {
+            return;
+        }
+
+        $decoded = \json_decode($json, true);
+
+        if (!$decoded) {
+            return;
+        }
+
+        \printf('%s%s%s%s', $label, \PHP_EOL, \json_encode($decoded, \JSON_PRETTY_PRINT) ?: '{}', \PHP_EOL);
     }
 
     private function extractBucketInformation(Bucket $bucket): array
@@ -185,20 +195,6 @@ class HistoryService implements HistoryServiceInterface
         ];
     }
 
-    private function getTotalLogCount(string $runUuid, Context $context): int
-    {
-        $criteria = new Criteria();
-        $criteria->addFilter(new EqualsFilter('runId', $runUuid));
-        $criteria->addAggregation(new CountAggregation('count', 'id'));
-
-        $result = $this->loggingRepo->aggregate($criteria, $context);
-
-        /** @var CountResult $countResult */
-        $countResult = $result->get('count');
-
-        return $countResult->getCount();
-    }
-
     private function getMigrationRun(string $runUuid, Context $context): ?SwagMigrationRunEntity
     {
         $criteria = new Criteria([$runUuid]);
@@ -208,18 +204,46 @@ class HistoryService implements HistoryServiceInterface
     }
 
     /**
-     * @return EntityCollection<SwagMigrationLoggingEntity>
+     * @return list<array<string, string|null>>
      */
-    private function getLogChunk(string $runUuid, int $offset, Context $context): EntityCollection
+    private function fetchLogChunk(string $runId, int $lastAutoIncrement): array
     {
-        $criteria = new Criteria();
-        $criteria->addFilter(new EqualsFilter('runId', $runUuid));
-        $criteria->addFilter(new EqualsFilter('userFixable', 0));
-        $criteria->addSorting(new FieldSorting('autoIncrement', FieldSorting::ASCENDING));
-        $criteria->setOffset($offset);
-        $criteria->setLimit($this->migrationConfig->migrationDefaultFetchSize);
+        /** @var list<array<string, string|null>> $logRows */
+        $logRows = $this->connection->fetchAllAssociative(
+            'SELECT
+                LOWER(HEX(id)) AS id,
+                auto_increment,
+                level,
+                code,
+                profile_name,
+                gateway_name,
+                created_at,
+                entity_name,
+                field_name,
+                field_source_path,
+                exception_message,
+                source_data,
+                converted_data,
+                exception_trace
+            FROM swag_migration_logging
+            WHERE run_id = :runId
+                AND user_fixable = 0
+                AND auto_increment > :lastAutoIncrement
+            ORDER BY auto_increment ASC
+            LIMIT :limit',
+            [
+                'runId' => Uuid::fromHexToBytes($runId),
+                'lastAutoIncrement' => $lastAutoIncrement,
+                'limit' => $this->migrationConfig->migrationLogDownloadChunkSize,
+            ],
+            [
+                'runId' => ParameterType::BINARY,
+                'lastAutoIncrement' => ParameterType::INTEGER,
+                'limit' => ParameterType::INTEGER,
+            ],
+        );
 
-        return $this->loggingRepo->search($criteria, $context)->getEntities();
+        return $logRows;
     }
 
     private function getPrefixLogInformation(SwagMigrationRunEntity $run): string
@@ -259,7 +283,8 @@ class HistoryService implements HistoryServiceInterface
             . '########## ADDITIONAL METADATA ##########' . \PHP_EOL
             . 'Environment information (JSON):' . \PHP_EOL . '%s' . \PHP_EOL . \PHP_EOL
             . 'Pre-mapping (JSON):' . \PHP_EOL . '%s' . \PHP_EOL . \PHP_EOL
-            . '########## LOG ENTRIES ##########' . \PHP_EOL,
+            . '########## LOG ENTRIES ##########' . \PHP_EOL
+            . 'Note: Errors you can fix in the error resolution are not included in this file.' . \PHP_EOL . \PHP_EOL,
             \date(Defaults::STORAGE_DATE_TIME_FORMAT),
             $run->getId(),
             $run->getStepValue(),

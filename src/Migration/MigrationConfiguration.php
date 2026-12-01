@@ -26,6 +26,7 @@ final readonly class MigrationConfiguration
         public int $migrationDefaultExceptionThreshold = 3,
         public int $migrationDefaultFetchSize = 50,
         public int $migrationRequestTimeout = 15,
+        public int $migrationLogDownloadChunkSize = 500,
     ) {
     }
 }

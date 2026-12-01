@@ -10,7 +10,6 @@ namespace SwagMigrationAssistant\Test\Migration\Controller;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Context;
-use Shopware\Core\Framework\DataAbstractionLayer\Entity;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\Log\Package;
 use Shopware\Core\Framework\RateLimiter\Exception\RateLimitExceededException;
@@ -22,8 +21,6 @@ use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\PlatformRequest;
 use SwagMigrationAssistant\Controller\HistoryController;
 use SwagMigrationAssistant\Exception\MigrationException;
-use SwagMigrationAssistant\Migration\History\HistoryService;
-use SwagMigrationAssistant\Migration\History\HistoryServiceInterface;
 use SwagMigrationAssistant\Migration\Logging\Log\Builder\AbstractMigrationLogEntry;
 use SwagMigrationAssistant\Migration\Logging\SwagMigrationLoggingCollection;
 use SwagMigrationAssistant\Migration\MigrationContext;
@@ -53,8 +50,6 @@ class HistoryControllerTest extends TestCase
      */
     private EntityRepository $loggingRepo;
 
-    private HistoryServiceInterface $historyService;
-
     /**
      * @var EntityRepository<SwagMigrationRunCollection>
      */
@@ -78,7 +73,6 @@ class HistoryControllerTest extends TestCase
 
         $this->context = Context::createDefaultContext();
         $this->runUuid = Uuid::randomHex();
-        $this->historyService = static::getContainer()->get(HistoryService::class);
         $this->controller = static::getContainer()->get(HistoryController::class);
         $this->controller->setContainer(static::getContainer());
         $this->loggingRepo = static::getContainer()->get('swag_migration_logging.repository');
@@ -231,14 +225,6 @@ class HistoryControllerTest extends TestCase
 
         $this->expectException(RateLimitExceededException::class);
         $this->controller->downloadLogsOfRun($request, $this->context);
-    }
-
-    public function testGetLogChunk(): void
-    {
-        $result = $this->invokeMethod($this->historyService, 'getLogChunk', [$this->runUuid, 0, $this->context]);
-
-        static::assertInstanceOf(SwagMigrationLoggingCollection::class, $result);
-        static::assertNotNull($result->first());
     }
 
     public function testGetLogGroupsWithoutRunId(): void
@@ -823,19 +809,5 @@ class HistoryControllerTest extends TestCase
         $this->expectExceptionObject(RoutingException::missingRequestParameter('fieldName'));
 
         $this->controller->getUnresolvedLogsBatchInformation($request);
-    }
-
-    /**
-     * @param array<Context|string|int|Entity|null> $parameters
-     *
-     * @return HistoryService|string|SwagMigrationLoggingCollection
-     */
-    public function invokeMethod(object $object, string $methodName, array $parameters)
-    {
-        $reflection = new \ReflectionClass($object::class);
-        $method = $reflection->getMethod($methodName);
-        $method->setAccessible(true);
-
-        return $method->invokeArgs($object, $parameters);
     }
 }

@@ -31,12 +31,6 @@ parameters:
 			path: src/Migration/History/HistoryService.php
 
 		-
-			rawMessage: Provide more specific return type "SwagMigrationAssistant\Migration\Logging\SwagMigrationLoggingCollection" over abstract one
-			identifier: typePerfect.narrowReturnObjectType
-			count: 1
-			path: src/Migration/History/HistoryService.php
-
-		-
 			rawMessage: 'Method SwagMigrationAssistant\Migration\History\HistoryServiceInterface::getGroupedLogsOfRun() return type has no value type specified in iterable type array.'
 			identifier: missingType.iterableValue
 			count: 1

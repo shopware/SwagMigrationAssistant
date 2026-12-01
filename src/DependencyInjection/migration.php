@@ -292,6 +292,7 @@ return static function (ContainerConfigurator $container): void {
             service('swag_migration_logging.repository'),
             service('swag_migration_run.repository'),
             service(MigrationConfiguration::class),
+            service(Connection::class),
         ]);
 
     $services->set(MigrationDataFetcher::class)

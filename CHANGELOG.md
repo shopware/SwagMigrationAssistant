@@ -1,5 +1,6 @@
 # NEXT
 
+- #23342 - Fixed the log download for migration runs with many log entries, which could exceed the request time limit and return an incomplete file.
 - Fixed sales channel migration on Shopware versions below 6.7.10.0, where an undefined constant for the agentic commerce sales channel type aborted the run.
 - Fixed Shopware 6 product migration on Shopware versions below 6.7.7.0, where undefined product type constants prevented products from being converted.
 
