@@ -1,5 +1,6 @@
 # NEXT
 
+- Die Anmeldung über die Admin-API wurde für Shopware-Versionen unter 6.7.12.0 korrigiert. Dort wurden die Rate-Limiter der Migration mit Konstruktorargumenten neuerer Versionen registriert.
 - #23342 - Der Log-Download für Migrationsläufe mit vielen Logeinträgen wurde korrigiert. Er konnte das Zeitlimit der Anfrage überschreiten und eine unvollständige Datei liefern.
 - Die Sales-Channel-Migration wurde für Shopware-Versionen unter 6.7.10.0 korrigiert. Dort brach eine undefinierte Konstante für den Sales-Channel-Typ Agentic Commerce die Migration ab.
 - Die Shopware 6 Produktmigration wurde für Shopware-Versionen unter 6.7.7.0 korrigiert. Dort verhinderten undefinierte Konstanten für den Produkttyp die Konvertierung der Produkte.

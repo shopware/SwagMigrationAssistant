@@ -2,3 +2,16 @@ shopware:
     logger:
         error_code_log_levels:
             SWAG_MIGRATION__IS_RUNNING: notice
+
+    api:
+        rate_limiter:
+            swag_migration_log_access:
+                enabled: true
+                policy: 'sliding_window'
+                limit: 30
+                interval: '60 seconds'
+            swag_migration_download:
+                enabled: true
+                policy: 'sliding_window'
+                limit: 10
+                interval: '60 seconds'
