@@ -1,0 +1,21 @@
+name: Migration E2E
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - trunk
+    pull_request:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    migration:
+        name: Migration E2E
+        uses: ./.github/workflows/action-migration-e2e.yml
+        with:
+            extension_name: ${{ github.event.repository.name }}
+            sources: '["5.7.14"]'
+            targets: '["6.7.2.2", "6.7-latest"]'

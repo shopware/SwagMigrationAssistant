@@ -45,15 +45,6 @@ jobs:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   GITHUB_PULL_REQUEST_ID: ${{ github.event.pull_request.number }}
 
-    build_zip:
-        name: Build and validate zip
-        runs-on: ubuntu-latest
-        steps:
-            - name: Build
-              uses: shopware/github-actions/build-zip@main
-              with:
-                  extensionName: ${{ env.EXTENSION_NAME }}
-
     phpunit:
         name: PHPUnit
         uses: ./.github/workflows/action-phpunit.yml

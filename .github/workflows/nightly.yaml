@@ -37,6 +37,14 @@ jobs:
             platform_branch: trunk
             update_snapshots: false
 
+    migration:
+        name: Migration E2E
+        uses: ./.github/workflows/action-migration-e2e.yml
+        with:
+            extension_name: ${{ github.event.repository.name }}
+            sources: '["5.4.6", "5.5.10", "5.6.10", "5.7.14"]'
+            targets: '["6.7.2.2", "6.7-latest"]'
+
     npm_drift:
         name: Npm Drift
         runs-on: ubuntu-latest
@@ -66,6 +74,7 @@ jobs:
             - phpunit
             - jest
             - acceptance
+            - migration
             - npm_drift
         if: >-
             ${{
@@ -76,6 +85,7 @@ jobs:
                     needs.phpunit.result == 'failure' ||
                     needs.jest.result == 'failure' ||
                     needs.acceptance.result == 'failure' ||
+                    needs.migration.result == 'failure' ||
                     needs.npm_drift.result == 'failure'
                 )
             }}
@@ -91,6 +101,7 @@ jobs:
                   PHPUNIT_RESULT: ${{ needs.phpunit.result }}
                   JEST_RESULT: ${{ needs.jest.result }}
                   ACCEPTANCE_RESULT: ${{ needs.acceptance.result }}
+                  MIGRATION_RESULT: ${{ needs.migration.result }}
                   NPM_DRIFT_RESULT: ${{ needs.npm_drift.result }}
               run: |
                   set -euo pipefail
@@ -101,6 +112,7 @@ jobs:
                   [ "$PHPUNIT_RESULT" = "failure" ] && failed_jobs+=("PHPUnit")
                   [ "$JEST_RESULT" = "failure" ] && failed_jobs+=("Jest")
                   [ "$ACCEPTANCE_RESULT" = "failure" ] && failed_jobs+=("Playwright")
+                  [ "$MIGRATION_RESULT" = "failure" ] && failed_jobs+=("Migration E2E")
                   [ "$NPM_DRIFT_RESULT" = "failure" ] && failed_jobs+=("Npm Drift")
 
                   failed_jobs_list=$(printf -- '- %s\n' "${failed_jobs[@]}")
