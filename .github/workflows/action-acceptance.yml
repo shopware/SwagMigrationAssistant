@@ -64,6 +64,7 @@ jobs:
             - name: Setup Migration Assistant
               run: |
                   composer run build:js:admin
+                  bin/console system:config:set core.storefrontSettings.asyncThemeCompilation true
                   cd custom/plugins/${{ inputs.extension_name }}/tests
                   mysql -uroot < _fixtures/database/shopware55corrupted.sql
 

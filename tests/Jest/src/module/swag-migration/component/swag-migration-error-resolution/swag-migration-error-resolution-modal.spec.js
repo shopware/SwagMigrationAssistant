@@ -405,7 +405,7 @@ describe('module/swag-migration/component/swag-migration-error-resolution/swag-m
 
             // 5 default + 2 for select row & spacer
             expect(headerCells.filter((cell) => cell.isVisible())).toHaveLength(7);
-            expect(headerCells).toHaveLength(22);
+            expect(headerCells).toHaveLength(21);
 
             expect(headerCells.map((cell) => cell.text())).toStrictEqual([
                 '', // select row
@@ -425,7 +425,6 @@ describe('module/swag-migration/component/swag-migration-error-resolution/swag-m
                 'mediaTypeRaw',
                 'mimeType',
                 'private',
-                'thumbnailsRo',
                 'updatedAt',
                 'uploadedAt',
                 'userId',
