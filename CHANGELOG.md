@@ -1,4 +1,4 @@
-# NEXT
+# 20.0.0
 
 - Fixed Admin API login on Shopware versions below 6.7.12.0, where the migration rate limiters were registered with constructor arguments of newer versions.
 - #23342 - Fixed the log download for migration runs with many log entries, which could exceed the request time limit and return an incomplete file.

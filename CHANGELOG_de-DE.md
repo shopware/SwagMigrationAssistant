@@ -1,4 +1,4 @@
-# NEXT
+# 20.0.0
 
 - Die Anmeldung über die Admin-API wurde für Shopware-Versionen unter 6.7.12.0 korrigiert. Dort wurden die Rate-Limiter der Migration mit Konstruktorargumenten neuerer Versionen registriert.
 - #23342 - Der Log-Download für Migrationsläufe mit vielen Logeinträgen wurde korrigiert. Er konnte das Zeitlimit der Anfrage überschreiten und eine unvollständige Datei liefern.
