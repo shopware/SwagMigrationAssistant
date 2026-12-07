@@ -19,7 +19,7 @@ use Symfony\Contracts\Service\ResetInterface;
 class SalesChannelTypeLookup implements ResetInterface
 {
     /**
-     * @deprecated tag:v20.0.0 - Will be removed, use `Defaults::SALES_CHANNEL_TYPE_AGENTIC_COMMERCE` once the minimum Shopware version is 6.7.10.0
+     * @deprecated tag:v21.0.0 - Will be removed, use `Defaults::SALES_CHANNEL_TYPE_AGENTIC_COMMERCE` once the minimum Shopware version is 6.7.10.0
      */
     private const SALES_CHANNEL_TYPE_AGENTIC_COMMERCE = '5e29f9890c4d4d519a1c7f9d5c24b7c1';
 

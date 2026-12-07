@@ -1,4 +1,4 @@
-# NEXT
+# 20.0.0
 
 - #23342 - Der Log-Download für Migrationsläufe mit vielen Logeinträgen wurde korrigiert. Er konnte das Zeitlimit der Anfrage überschreiten und eine unvollständige Datei liefern.
 - Die Sales-Channel-Migration wurde für Shopware-Versionen unter 6.7.10.0 korrigiert. Dort brach eine undefinierte Konstante für den Sales-Channel-Typ Agentic Commerce die Migration ab.
