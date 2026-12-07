@@ -1,4 +1,4 @@
-# NEXT
+# 20.0.0
 
 - [BREAKING] [#23342](https://github.com/shopware/shopware/issues/23342) - fix!: log download times out for runs with many log entries
     - [BREAKING] Added required constructor parameter `Doctrine\DBAL\Connection $connection` to `SwagMigrationAssistant\Migration\History\HistoryService`

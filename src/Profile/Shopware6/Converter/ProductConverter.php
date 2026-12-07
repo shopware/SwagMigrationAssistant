@@ -19,12 +19,12 @@ use SwagMigrationAssistant\Profile\Shopware6\Shopware6MajorProfile;
 class ProductConverter extends ShopwareMediaConverter
 {
     /**
-     * @deprecated tag:v20.0.0 - Will be removed, use `ProductDefinition::TYPE_PHYSICAL` once the minimum Shopware version is 6.7.7.0
+     * @deprecated tag:v21.0.0 - Will be removed, use `ProductDefinition::TYPE_PHYSICAL` once the minimum Shopware version is 6.7.7.0
      */
     private const TYPE_PHYSICAL = 'physical';
 
     /**
-     * @deprecated tag:v20.0.0 - Will be removed, use `ProductDefinition::TYPE_DIGITAL` once the minimum Shopware version is 6.7.7.0
+     * @deprecated tag:v21.0.0 - Will be removed, use `ProductDefinition::TYPE_DIGITAL` once the minimum Shopware version is 6.7.7.0
      */
     private const TYPE_DIGITAL = 'digital';
 
