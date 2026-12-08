@@ -55,6 +55,19 @@ parameters:
         - message: '#Call to deprecated method getLocalColumns\(\) of class Doctrine\\DBAL\\Schema\\ForeignKeyConstraint#'
           paths:
               - src/Profile/Shopware/Gateway/Local/Reader/AttributeReader.php
+        - message: '#Access to constant on deprecated class Doctrine\\DBAL\\Types\\(DateType|DateTimeType|DateTimeTzType|SimpleArrayType|TimeType)#'
+          paths:
+              - src/Profile/Shopware/Gateway/Local/Reader/AttributeReader.php
+          reportUnmatched: false
+        - message: '#Fetching deprecated class constant (DATE_MUTABLE|DATETIME_MUTABLE|DATETIMETZ_MUTABLE|SIMPLE_ARRAY|TIME_MUTABLE) of class Doctrine\\DBAL\\Types\\Types#'
+          paths:
+              - src/Profile/Shopware/Gateway/Local/Reader/AttributeReader.php
+          reportUnmatched: false
+        - message: '#Call to deprecated method getType\(\) of class Doctrine\\DBAL\\Schema\\Column#'
+          paths:
+              - src/Profile/Shopware/Gateway/Local/Reader/AttributeReader.php
+          reportUnmatched: false
+
         - identifier: shopware.stripTags
           paths:
               - src/Profile/Shopware/Converter/ShopwareConverter.php
