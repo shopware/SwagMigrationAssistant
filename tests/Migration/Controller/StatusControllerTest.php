@@ -1041,7 +1041,7 @@ class StatusControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed>|list<array<string, mixed>>
+     * @return array<mixed>
      */
     private function jsonResponseToArray(?Response $response): array
     {

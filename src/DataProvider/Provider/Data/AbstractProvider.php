@@ -29,6 +29,11 @@ abstract class AbstractProvider implements ProviderInterface
         throw MigrationException::providerHasNoTableAccess($this->getIdentifier());
     }
 
+    /**
+     * @template TEntityCollection of EntityCollection
+     *
+     * @param EntityRepository<TEntityCollection> $repo
+     */
     protected function readTotalFromRepo(EntityRepository $repo, Context $context, ?Criteria $criteria = null): int
     {
         if ($criteria === null) {
@@ -46,6 +51,10 @@ abstract class AbstractProvider implements ProviderInterface
     }
 
     /**
+     * @template TEntityCollection of EntityCollection
+     *
+     * @param EntityRepository<TEntityCollection> $repository
+     *
      * @return list<array<string, mixed>>
      */
     protected function readTableFromRepo(EntityRepository $repository, Context $context, ?Criteria $criteria = null): array
@@ -60,11 +69,13 @@ abstract class AbstractProvider implements ProviderInterface
     /**
      * cleans up the result and transforms it into an associative array
      *
-     * @param EntityCollection|list<Entity>|array<string, mixed> $result
+     * @template TEntityCollection of EntityCollection
+     *
+     * @param TEntityCollection|list<Entity>|array<mixed> $result
      * @param list<string> $stripExactKeys
      * @param list<string> $doNotTouchKeys
      *
-     * @return array<array<string, mixed>>
+     * @return array<mixed>
      */
     protected function cleanupSearchResult(EntityCollection|array $result, array $stripExactKeys = [], array $doNotTouchKeys = []): array
     {
