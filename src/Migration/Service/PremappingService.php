@@ -179,7 +179,7 @@ class PremappingService implements PremappingServiceInterface
     /**
      * @param PremappingArrayStructure $premapping
      *
-     * @return list<string>|list<array<string, string>>
+     * @return list<string|array<string, string>>
      */
     private function getExistingMapping(Context $context, array $premapping): array
     {

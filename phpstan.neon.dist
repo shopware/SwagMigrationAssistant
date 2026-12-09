@@ -36,10 +36,6 @@ parameters:
               - tests/Profile/*Test.php
               - tests/unit/*Test.php
 
-        # TODO: to fix those issues, the AbstractProvider needs a generic type, which could then be used further down in the methods as typehints for other generic typed parameters
-        - message: '#(readTotalFromRepo|readTableFromRepo|cleanupSearchResult)\(\) has parameter .* with generic class#'
-          path: src/DataProvider/Provider/Data/AbstractProvider.php
-
         # TODO: remove this for 6.8 compatibility
         - message: '#Access to constant on deprecated class Shopware\\Core\\Checkout\\Payment\\Cart\\PaymentHandler\\DebitPayment#'
           paths:

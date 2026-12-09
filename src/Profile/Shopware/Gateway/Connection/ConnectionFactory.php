@@ -41,14 +41,10 @@ class ConnectionFactory implements ConnectionFactoryInterface, ResetInterface
     public function createDatabaseConnection(MigrationContextInterface $migrationContext): Connection
     {
         if ($this->externalConnection instanceof Connection) {
-            $this->ensureConnectionAttributes($this->externalConnection);
+            $connection = $this->externalConnection;
+            $this->ensureConnectionAttributes($connection);
 
-            \assert(
-                $this->externalConnection instanceof Connection,
-                '$this->externalConnection should not be null at this point'
-            );
-
-            return $this->externalConnection;
+            return $connection;
         }
 
         $credentials = $migrationContext->getConnection()->getCredentialFields();
@@ -73,15 +69,12 @@ class ConnectionFactory implements ConnectionFactoryInterface, ResetInterface
             $connectionParams['port'] = (int) $credentials['dbPort'];
         }
 
-        $this->externalConnection = DriverManager::getConnection($connectionParams);
-        $this->ensureConnectionAttributes($this->externalConnection);
+        $connection = DriverManager::getConnection($connectionParams);
+        $this->externalConnection = $connection;
 
-        \assert(
-            $this->externalConnection instanceof Connection,
-            '$this->externalConnection should not be null at this point'
-        );
+        $this->ensureConnectionAttributes($connection);
 
-        return $this->externalConnection;
+        return $connection;
     }
 
     public function reset(): void

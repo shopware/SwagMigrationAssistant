@@ -73,7 +73,14 @@ class NumberRangeTypeLookupTest extends TestCase
         $returnData = [];
         foreach ($list as $numberRangeType) {
             static::assertInstanceOf(NumberRangeTypeEntity::class, $numberRangeType);
-            $returnData[] = ['technicalName' => $numberRangeType->getTechnicalName(), 'expectedResult' => $numberRangeType->getId()];
+
+            $technicalName = $numberRangeType->getTechnicalName();
+            static::assertNotNull($technicalName);
+
+            $returnData[] = [
+                'technicalName' => $technicalName,
+                'expectedResult' => $numberRangeType->getId(),
+            ];
         }
 
         return $returnData;
