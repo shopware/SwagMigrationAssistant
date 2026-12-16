@@ -23,6 +23,7 @@ jobs:
                   install: true
                   install-admin: true
                   install-storefront: true
+                  npm-version: 11.8.0
                   extraRepositories: |
                       {
                         "${{ inputs.extension_name }}": {
