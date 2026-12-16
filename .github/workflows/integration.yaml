@@ -67,6 +67,7 @@ jobs:
                   install: true
                   install-admin: true
                   install-storefront: true
+                  node-version: lts/*
                   extraRepositories: |
                       {
                         "${{ env.EXTENSION_NAME }}": {

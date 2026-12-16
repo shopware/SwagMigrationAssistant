@@ -23,6 +23,7 @@ jobs:
                   install: true
                   install-admin: true
                   install-storefront: true
+                  node-version: lts/*
                   extraRepositories: |
                       {
                         "${{ inputs.extension_name }}": {
