@@ -26,8 +26,8 @@
         "typescript": "5.7.3"
     },
     "dependencies": {
-        "@playwright/test": "1.65.1",
-        "@shopware-ag/acceptance-test-suite": "12.27.0",
+        "@playwright/test": "1.66.1",
+        "@shopware-ag/acceptance-test-suite": "12.28.3",
         "dotenv": "18.0.10"
     }
 }
